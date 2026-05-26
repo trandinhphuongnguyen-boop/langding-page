@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Học Claude AI đúng cách — Tài liệu từ Anthropic</title>
+<style>
+/* ─── RESET ──────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+/* ─── TOKENS ─────────────────────────────────────── */
+:root {
+  --bg:       #080909;
+  --s1:       #0e1010;
+  --s2:       #141717;
+  --s3:       #1a1e1e;
+  --border:   rgba(255,255,255,0.08);
+  --border2:  rgba(0,255,135,0.18);
+  --neon:     #00ff87;
+  --neon-dim: rgba(0,255,135,0.12);
+  --neon-glow:rgba(0,255,135,0.25);
+  --white:    #f4f6f4;
+  --grey:     #8a9e8a;
+  --danger:   #ff4757;
+}
+
+/* ─── BASE ───────────────────────────────────────── */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NAV ────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+  background: rgba(8,9,9,0.9);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 700; letter-spacing: -0.02em;
+}
+.logo-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--neon);
+  box-shadow: 0 0 8px var(--neon);
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+}
+.nav-cta {
+  font-size: 12px; font-weight: 600;
+  color: var(--bg);
+  background: var(--neon);
+  padding: 7px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  transition: opacity .15s;
+}
+.nav-cta:hover { opacity: 0.85; }
+
+/* ─── HERO ───────────────────────────────────────── */
+.hero {
+  padding: 140px 24px 100px;
+  max-width: 860px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: 60px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse at center, rgba(0,255,135,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Eyebrow */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 600;
+  color: var(--neon);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--neon-dim);
+  border: 1px solid var(--border2);
+  padding: 5px 14px;
+  border-radius: 100px;
+  margin-bottom: 32px;
+}
+.eyebrow-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--neon); }
+
+/* Headline */
+.hero-h1 {
+  font-size: clamp(36px, 6vw, 68px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  margin-bottom: 28px;
+  color: var(--white);
+}
+.hero-h1 em {
+  font-style: normal;
+  color: var(--neon);
+  text-shadow: 0 0 40px rgba(0,255,135,0.35);
+}
+.hero-h1 .strike {
+  text-decoration: line-through;
+  color: var(--grey);
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 3px;
+}
+
+/* Sub */
+.hero-sub {
+  font-size: clamp(15px, 2.2vw, 19px);
+  color: var(--grey);
+  max-width: 580px;
+  margin: 0 auto 44px;
+  line-height: 1.7;
+}
+.hero-sub strong { color: var(--white); font-weight: 600; }
+
+/* Source badge */
+.source-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 13px;
+  color: var(--grey);
+  background: var(--s1);
+  border: 1px solid var(--border);
+  padding: 10px 20px;
+  border-radius: 100px;
+}
+.source-badge .logo-text {
+  font-weight: 700;
+  color: var(--white);
+}
+
+/* ─── PAIN ───────────────────────────────────────── */
+.pain-section {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px 100px;
+}
+.pain-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--danger);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.pain-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(to right, rgba(255,71,87,0.3), transparent);
+}
+.pain-title {
+  font-size: clamp(22px, 3.5vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  margin-bottom: 36px;
+  color: var(--white);
+}
+.pain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pain-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-left: 3px solid rgba(255,71,87,0.5);
+  border-radius: 12px;
+  padding: 18px 20px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--grey);
+  transition: border-color 0.2s;
+}
+.pain-item:hover { border-color: rgba(255,71,87,0.8); color: var(--white); }
+.pain-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+/* ─── BRIDGE ─────────────────────────────────────── */
+.bridge {
+  max-width: 760px; margin: 0 auto;
+  padding: 0 24px 100px;
+  text-align: center;
+}
+.bridge-text {
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  color: var(--white);
+  margin-bottom: 16px;
+}
+.bridge-text em {
+  font-style: normal;
+  color: var(--neon);
+}
+.bridge-sub {
+  font-size: 15px;
+  color: var(--grey);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ─── DIVIDER ────────────────────────────────────── */
+.divider {
+  max-width: 860px; margin: 0 auto;
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+/* ─── CREDIBILITY ────────────────────────────────── */
+.cred-section {
+  max-width: 860px; margin: 0 auto;
+  padding: 80px 24px;
+}
+.cred-inner {
+  background: var(--s1);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.cred-text .section-tag {
+  font-size: 11px; font-weight: 700;
+  color: var(--neon);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.cred-text h2 {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  margin-bottom: 16px;
+}
+.cred-text p {
+  font-size: 15px;
+  color: var(--grey);
+  line-height: 1.7;
+}
+.cred-text p strong { color: var(--white); }
+.cred-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.cred-stat {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+.cred-stat-num {
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--neon);
+  letter-spacing: -0.03em;
+  text-shadow: 0 0 20px rgba(0,255,135,0.3);
+  margin-bottom: 4px;
+}
+.cred-stat-label {
+  font-size: 11px;
+  color: var(--grey);
+  line-height: 1.4;
+}
+
+/* ─── BENEFITS ───────────────────────────────────── */
+.benefits-section {
+  max-width: 860px; margin: 0 auto;
+  padding: 0 24px 80px;
+}
+.section-tag {
+  font-size: 11px; font-weight: 700;
+  color: var(--neon);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-h2 {
+  font-size: clamp(24px, 3.5vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin-bottom: 48px;
+  max-width: 500px;
+}
+.section-h2 em { font-style: normal; color: var(--neon); }
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.benefit-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  transition: border-color 0.2s, transform 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.benefit-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(to right, var(--neon), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.benefit-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.benefit-card:hover::before { opacity: 1; }
+.benefit-num {
+  font-size: 11px; font-weight: 800;
+  color: var(--neon);
+  letter-spacing: 0.1em;
+  margin-bottom: 14px;
+}
+.benefit-card h3 {
+  font-size: 16px; font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+.benefit-card p {
+  font-size: 13px;
+  color: var(--grey);
+  line-height: 1.65;
+}
+
+/* ─── NOTEBOOK ───────────────────────────────────── */
+.notebook-section {
+  max-width: 860px; margin: 0 auto;
+  padding: 0 24px 80px;
+}
+.notebook-card {
+  background: linear-gradient(135deg, rgba(0,255,135,0.06) 0%, var(--s1) 60%);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 48px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.notebook-emoji { font-size: 52px; line-height: 1; }
+.notebook-info .notebook-tag {
+  font-size: 11px; font-weight: 700;
+  color: var(--neon);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.notebook-info h3 {
+  font-size: clamp(18px, 2.5vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 12px;
+}
+.notebook-info p {
+  font-size: 14px;
+  color: var(--grey);
+  line-height: 1.7;
+  max-width: 440px;
+  margin-bottom: 20px;
+}
+.lock-row {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px;
+  color: var(--grey);
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  width: fit-content;
+}
+
+/* ─── FORM SECTION ───────────────────────────────── */
+.form-section {
+  max-width: 620px; margin: 0 auto;
+  padding: 0 24px 100px;
+}
+.form-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.form-header .section-tag { display: block; text-align: center; margin-bottom: 12px; }
+.form-header h2 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.form-header h2 em { font-style: normal; color: var(--neon); }
+.form-header p {
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.form-box {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+.form-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--neon), transparent);
+}
+
+.form-group { margin-bottom: 26px; }
+.form-label {
+  display: flex; align-items: baseline; gap: 6px;
+  font-size: 13px; font-weight: 600;
+  color: var(--white);
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+.form-label .req { color: var(--neon); font-size: 15px; line-height: 1; }
+.form-label .hint { font-weight: 400; color: var(--grey); font-size: 11px; }
+
+input[type="email"],
+input[type="text"],
+select,
+textarea {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 16px;
+  color: var(--white);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  -webkit-appearance: none;
+}
+input::placeholder, textarea::placeholder { color: var(--grey); opacity: 0.7; }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--neon);
+  box-shadow: 0 0 0 3px rgba(0,255,135,0.1);
+}
+textarea { resize: vertical; min-height: 110px; }
+
+/* Slider */
+.slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.slider-live {
+  font-size: 28px; font-weight: 900;
+  color: var(--neon);
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 20px rgba(0,255,135,0.4);
+  line-height: 1;
+}
+input[type="range"] {
+  width: 100%; height: 5px;
+  -webkit-appearance: none; background: var(--s3);
+  border-radius: 3px; outline: none;
+  border: none; padding: 0; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--neon);
+  box-shadow: 0 0 12px rgba(0,255,135,0.6);
+  cursor: pointer;
+  border: 2px solid var(--bg);
+  margin-top: -8px;
+}
+.slider-labels {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--grey);
+  margin-top: 8px; letter-spacing: 0.02em;
+}
+
+/* Checkboxes */
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.cb-label {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-size: 13px; font-weight: 500;
+  transition: border-color .15s, background .15s;
+  user-select: none;
+}
+.cb-label:hover { border-color: var(--border2); }
+.cb-label input { display: none; }
+.cb-box {
+  width: 16px; height: 16px; border-radius: 4px;
+  border: 1.5px solid var(--grey);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color .15s, background .15s;
+  font-size: 10px;
+}
+.cb-label input:checked ~ .cb-box {
+  background: var(--neon);
+  border-color: var(--neon);
+  color: #000;
+}
+.cb-label input:checked ~ .cb-box::after { content: '✓'; font-weight: 900; }
+.cb-label:has(input:checked) {
+  border-color: var(--border2);
+  background: rgba(0,255,135,0.04);
+  color: var(--white);
+}
+
+/* Submit */
+.btn-submit {
+  width: 100%; margin-top: 8px;
+  padding: 17px 24px;
+  background: var(--neon);
+  color: #050907;
+  font-weight: 900; font-size: 15px;
+  letter-spacing: -0.02em;
+  border: none; border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(0,255,135,0.2);
+  transition: transform .15s, box-shadow .15s;
+}
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px rgba(0,255,135,0.35);
+}
+.btn-submit:active { transform: translateY(0); }
+
+.form-privacy {
+  text-align: center; margin-top: 14px;
+  font-size: 11px; color: var(--grey);
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+
+/* ─── SUCCESS ────────────────────────────────────── */
+.success-box {
+  display: none;
+  background: var(--s1);
+  border: 1px solid rgba(0,255,135,0.25);
+  border-radius: 20px;
+  padding: 56px 40px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.success-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--neon), transparent);
+}
+.success-box.active { display: block; animation: fadeIn .4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.success-icon { font-size: 52px; margin-bottom: 16px; }
+.success-box h3 {
+  font-size: 28px; font-weight: 900;
+  letter-spacing: -0.04em; margin-bottom: 10px;
+}
+.success-box p {
+  font-size: 15px; color: var(--grey);
+  margin-bottom: 32px; line-height: 1.6;
+}
+.btn-access {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--neon);
+  color: #050907;
+  font-weight: 900; font-size: 16px;
+  padding: 18px 36px;
+  border-radius: 14px;
+  text-decoration: none;
+  letter-spacing: -0.03em;
+  box-shadow: 0 0 40px rgba(0,255,135,0.3);
+  transition: transform .15s, box-shadow .15s;
+  animation: glow 2.5s ease-in-out infinite;
+}
+.btn-access:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 60px rgba(0,255,135,0.5);
+}
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 30px rgba(0,255,135,0.3); }
+  50%      { box-shadow: 0 0 55px rgba(0,255,135,0.55); }
+}
+.success-note {
+  margin-top: 20px;
+  font-size: 12px; color: var(--grey);
+}
+
+/* ─── FOOTER ─────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 24px;
+  text-align: center;
+  font-size: 12px; color: var(--grey);
+}
+footer a { color: var(--neon); text-decoration: none; }
+footer strong { color: var(--white); }
+
+/* ─── RESPONSIVE ─────────────────────────────────── */
+@media (max-width: 680px) {
+  nav { padding: 0 20px; }
+  .cred-inner { grid-template-columns: 1fr; gap: 28px; }
+  .benefits-grid { grid-template-columns: 1fr; }
+  .notebook-card { grid-template-columns: 1fr; text-align: center; }
+  .notebook-emoji { display: none; }
+  .lock-row { margin: 0 auto; }
+  .form-box { padding: 28px 20px; }
+  .checkbox-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-dot"></div>
+    Học Claude AI
+  </div>
+  <a href="#form" class="nav-cta">Nhận tài liệu →</a>
+</nav>
+
+
+<!-- ═══ HERO ═══════════════════════════════════════ -->
+<section class="hero">
+
+  <div class="eyebrow">
+    <div class="eyebrow-dot"></div>
+    Tài liệu chính thống từ Anthropic
+  </div>
+
+  <h1 class="hero-h1">
+    Bạn đang dùng<br>
+    <span class="strike">Claude như ChatGPT</span><br>
+    và <em>bỏ lỡ 80%</em> sức mạnh của nó.
+  </h1>
+
+  <p class="hero-sub">
+    Claude không chỉ là chatbot. Nhưng nếu không biết cách dùng đúng,<br>
+    <strong>bạn sẽ mãi chỉ nhận về những câu trả lời... ổn.</strong>
+  </p>
+
+  <div class="source-badge">
+    <span>🏛</span>
+    Nguồn kiến thức:&nbsp;
+    <span class="logo-text">Anthropic</span>
+    &nbsp;— công ty tạo ra Claude AI
+  </div>
+
+</section>
+
+
+<!-- ═══ PAIN ════════════════════════════════════════ -->
+<section class="pain-section">
+
+  <div class="pain-label">Nhận ra mình ở đây không</div>
+
+  <h2 class="pain-title">
+    Bạn đã dùng AI nhưng vẫn cảm thấy<br>
+    nó chưa thực sự giúp được mình.
+  </h2>
+
+  <div class="pain-list">
+    <div class="pain-item">
+      <div class="pain-icon">😶</div>
+      <span>Hỏi AI rồi được câu trả lời dài, đọc xong không biết dùng vào đâu. Copy paste vào bài thì ai cũng nhận ra ngay là AI viết.</span>
+    </div>
+    <div class="pain-item">
+      <div class="pain-icon">🤷</div>
+      <span>Người khác khoe dùng AI xong việc gì cũng nhanh, còn mình thì vẫn loay hoay hỏi đi hỏi lại mà kết quả không ưng.</span>
+    </div>
+    <div class="pain-item">
+      <div class="pain-icon">📺</div>
+      <span>Xem video "prompt engineering" trên YouTube xong vẫn không hiểu mình đang sai ở đâu. Nghe thuật ngữ nhiều nhưng không biết áp dụng thực tế.</span>
+    </div>
+    <div class="pain-item">
+      <div class="pain-icon">💸</div>
+      <span>Đang trả tiền Pro hàng tháng nhưng dùng Claude chỉ để hỏi vài câu đơn giản. Cảm giác như dùng siêu xe để đi chợ gần nhà.</span>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ═══ BRIDGE ══════════════════════════════════════ -->
+<div style="max-width:860px;margin:0 auto;padding:0 24px 80px;">
+  <hr class="divider">
+</div>
+
+<section class="bridge">
+  <p class="bridge-text">
+    Vấn đề không phải ở bạn.<br>
+    Là bạn chưa được học <em>đúng nguồn</em>.
+  </p>
+  <p class="bridge-sub">
+    Hầu hết tài liệu về Claude trên internet là của người dùng viết lại. Bộ tài liệu này đến thẳng từ Anthropic — đội ngũ tạo ra Claude.
+  </p>
+</section>
+
+
+<!-- ═══ CREDIBILITY ══════════════════════════════════ -->
+<section class="cred-section">
+  <div class="cred-inner">
+
+    <div class="cred-text">
+      <div class="section-tag">Tại sao tài liệu này khác</div>
+      <h2>Không phải recap từ YouTube.<br>Từ chính Anthropic.</h2>
+      <p>
+        Anthropic — công ty trị giá <strong>61 tỷ USD</strong> đứng sau Claude — đã xuất bản toàn bộ kiến thức nền về cách dùng AI đúng cách. Bộ tài liệu này tổng hợp và đưa vào <strong>NotebookLM</strong> để bạn học tương tác, hỏi ngay những gì chưa hiểu.
+      </p>
+    </div>
+
+    <div class="cred-stats">
+      <div class="cred-stat">
+        <div class="cred-stat-num">100%</div>
+        <div class="cred-stat-label">Nguồn chính thống từ Anthropic</div>
+      </div>
+      <div class="cred-stat">
+        <div class="cred-stat-num">$0</div>
+        <div class="cred-stat-label">Hoàn toàn miễn phí</div>
+      </div>
+      <div class="cred-stat">
+        <div class="cred-stat-num">AI</div>
+        <div class="cred-stat-label">Học tương tác với NotebookLM</div>
+      </div>
+      <div class="cred-stat">
+        <div class="cred-stat-num">VN</div>
+        <div class="cred-stat-label">Được tóm tắt bằng tiếng Việt</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══ BENEFITS ════════════════════════════════════ -->
+<section class="benefits-section">
+
+  <div class="section-tag">Bạn sẽ nắm được</div>
+  <h2 class="section-h2">4 thứ thay đổi hoàn toàn cách bạn <em>dùng AI</em></h2>
+
+  <div class="benefits-grid">
+
+    <div class="benefit-card">
+      <div class="benefit-num">01</div>
+      <h3>Hiểu Claude thực sự hoạt động thế nào</h3>
+      <p>Token là gì, context window, tại sao cùng 1 câu hỏi mà hỏi khác nhau thì kết quả khác nhau. Biết cơ chế để dùng đúng chứ không mò mẫm.</p>
+    </div>
+
+    <div class="benefit-card">
+      <div class="benefit-num">02</div>
+      <h3>Viết prompt ra kết quả tốt ngay từ lần đầu</h3>
+      <p>Cách đặt câu hỏi, giao vai trò, cho ví dụ mẫu. Không cần học 100 kỹ thuật. Chỉ cần nắm 3 nguyên tắc là prompt của bạn tốt hơn 90% người dùng thông thường.</p>
+    </div>
+
+    <div class="benefit-card">
+      <div class="benefit-num">03</div>
+      <h3>Chọn đúng model và biết dùng ở đâu</h3>
+      <p>Haiku, Sonnet, Opus khác nhau thế nào. Claude Chat vs Claude Code vs Projects. Mỗi tool phù hợp với việc gì để không lãng phí tiền và thời gian.</p>
+    </div>
+
+    <div class="benefit-card">
+      <div class="benefit-num">04</div>
+      <h3>Ứng dụng thực tế vào công việc ngay hôm nay</h3>
+      <p>Content, email, phân tích dữ liệu, lập kế hoạch. Không lý thuyết suông. Bạn sẽ biết chính xác việc gì nên giao cho Claude và giao như thế nào.</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══ NOTEBOOK TEASER ══════════════════════════════ -->
+<section class="notebook-section">
+  <div class="notebook-card">
+    <div class="notebook-emoji">📓</div>
+    <div class="notebook-info">
+      <div class="notebook-tag">Định dạng học</div>
+      <h3>NotebookLM — Học bằng cách hỏi thẳng vào tài liệu</h3>
+      <p>Thay vì đọc tài liệu dài, bạn hỏi trực tiếp bất cứ điều gì. NotebookLM trả lời dựa trên nguồn Anthropic, không hallucinate. Có thể nghe dưới dạng podcast hoặc đọc theo chủ đề.</p>
+      <div class="lock-row">🔒 Điền form bên dưới để nhận link — miễn phí hoàn toàn</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ FORM ══════════════════════════════════════════ -->
+<section class="form-section" id="form">
+
+  <div class="form-header">
+    <span class="section-tag">Nhận tài liệu ngay</span>
+    <h2>Điền 5 câu hỏi.<br>Nhận <em>link liền.</em></h2>
+    <p>Thông tin của bạn giúp mình cải thiện tài liệu cho đúng người hơn.</p>
+  </div>
+
+  <!-- Form -->
+  <div class="form-box" id="formBox">
+    <form id="mainForm" onsubmit="handleSubmit(event)" novalidate>
+
+      <!-- Email -->
+      <div class="form-group">
+        <div class="form-label">
+          Email của bạn <span class="req">*</span>
+        </div>
+        <input type="email" name="email" placeholder="ten@gmail.com" required />
+      </div>
+
+      <!-- Job -->
+      <div class="form-group">
+        <div class="form-label">
+          Công việc hiện tại <span class="req">*</span>
+        </div>
+        <select name="job" required>
+          <option value="" disabled selected>Chọn lĩnh vực của bạn</option>
+          <option>Marketing / Truyền thông</option>
+          <option>Content Creator / Social Media</option>
+          <option>Kinh doanh / Sales</option>
+          <option>Giáo dục / Đào tạo</option>
+          <option>Freelancer / Tư vấn</option>
+          <option>Quản lý / Lãnh đạo</option>
+          <option>Kỹ thuật / Lập trình</option>
+          <option>Thiết kế / Sáng tạo</option>
+          <option>Sinh viên</option>
+          <option>Khác</option>
+        </select>
+      </div>
+
+      <!-- Claude level -->
+      <div class="form-group">
+        <div class="form-label">
+          Bạn tự đánh giá mình hiểu Claude được bao nhiêu? <span class="req">*</span>
+        </div>
+        <div class="slider-header">
+          <span style="font-size:13px;color:var(--grey);">Kéo để chọn</span>
+          <div class="slider-live" id="sliderDisplay">30%</div>
+        </div>
+        <input type="range" id="levelSlider" name="claude_level"
+               min="0" max="100" value="30" step="5"
+               oninput="document.getElementById('sliderDisplay').textContent = this.value + '%'" />
+        <div class="slider-labels">
+          <span>0% — Chưa biết gì</span>
+          <span>50% — Đang học</span>
+          <span>100% — Thành thạo</span>
+        </div>
+      </div>
+
+      <!-- AI tools -->
+      <div class="form-group">
+        <div class="form-label">
+          Bạn đang dùng những AI nào?
+          <span class="hint">&nbsp;chọn tất cả</span>
+        </div>
+        <div class="checkbox-grid">
+          <label class="cb-label">
+            <input type="checkbox" name="ai_tools" value="ChatGPT">
+            <span class="cb-box"></span>ChatGPT
+          </label>
+          <label class="cb-label">
+            <input type="checkbox" name="ai_tools" value="Gemini">
+            <span class="cb-box"></span>Gemini
+          </label>
+          <label class="cb-label">
+            <input type="checkbox" name="ai_tools" value="Claude">
+            <span class="cb-box"></span>Claude
+          </label>
+          <label class="cb-label">
+            <input type="checkbox" name="ai_tools" value="Copilot">
+            <span class="cb-box"></span>Microsoft Copilot
+          </label>
+          <label class="cb-label">
+            <input type="checkbox" name="ai_tools" value="Grok">
+            <span class="cb-box"></span>Grok
+          </label>
+          <label class="cb-label">
+            <input type="checkbox" name="ai_tools" value="Perplexity">
+            <span class="cb-box"></span>Perplexity
+          </label>
+          <label class="cb-label">
+            <input type="checkbox" name="ai_tools" value="Chưa dùng AI nào">
+            <span class="cb-box"></span>Chưa dùng AI nào
+          </label>
+          <label class="cb-label">
+            <input type="checkbox" name="ai_tools" value="Khác">
+            <span class="cb-box"></span>Khác
+          </label>
+        </div>
+      </div>
+
+      <!-- Difficulty -->
+      <div class="form-group">
+        <div class="form-label">
+          Bạn đang gặp khó khăn gì khi dùng AI? <span class="req">*</span>
+          <span class="hint">&nbsp;càng cụ thể càng tốt</span>
+        </div>
+        <textarea name="difficulty" rows="4"
+          placeholder="Ví dụ: Không biết đặt câu hỏi, kết quả không như ý, không biết ứng dụng vào công việc cụ thể..."
+          required></textarea>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        Nhận tài liệu miễn phí →
+      </button>
+      <p class="form-privacy">🔒 Thông tin của bạn được bảo mật. Không spam.</p>
+
+    </form>
+  </div>
+
+  <!-- Success -->
+  <div class="success-box" id="successBox">
+    <div class="success-icon">🎉</div>
+    <h3>Bạn đã sẵn sàng.</h3>
+    <p>
+      Bộ tài liệu học Claude AI từ Anthropic<br>
+      đang chờ bạn. Nhấn để mở ngay.
+    </p>
+    <a href="https://notebooklm.google.com/notebook/2a42eeff-a797-44cd-86d5-f8b8a4ee491b"
+       class="btn-access" target="_blank" rel="noopener">
+      📓 Mở NotebookLM →
+    </a>
+    <p class="success-note">Bookmark trang này để học lại bất cứ lúc nào.</p>
+  </div>
+
+</section>
+
+
+<!-- ═══ FOOTER ══════════════════════════════════════ -->
+<footer>
+  <p>Nội dung kiến thức từ <a href="https://docs.anthropic.com" target="_blank">Anthropic</a> — công ty phát triển Claude AI.</p>
+  <p style="margin-top:6px;">Tổng hợp và chia sẻ bởi <strong>Nguyên</strong></p>
+</footer>
+
+
+<!-- ═══ JS ══════════════════════════════════════════ -->
+<script>
+  // ── DÁN URL APPS SCRIPT VÀO ĐÂY ───────────────────────
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw7-4_zDxmbNrW9lhjI2QebnEnJRn8GiDhxR0FqNMTgvKZY8WE2ygiOttB8coW7df0bgA/exec';
+  // ───────────────────────────────────────────────────────
+
+  // Nếu đã từng submit → hiện thẳng link, không cần điền lại
+  window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('claude_guide_access') === 'true') {
+      document.getElementById('formBox').style.display = 'none';
+      const sb = document.getElementById('successBox');
+      sb.classList.add('active');
+    }
+  });
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const btn  = document.getElementById('submitBtn');
+
+    // Validation
+    const email = form.email.value.trim();
+    const job   = form.job.value;
+    const diff  = form.difficulty.value.trim();
+
+    if (!email || !job || !diff) {
+      [form.email, form.job, form.difficulty].forEach(el => {
+        if (!el.value.trim()) {
+          el.style.borderColor = '#ff4757';
+          el.style.boxShadow   = '0 0 0 3px rgba(255,71,87,0.15)';
+          setTimeout(() => { el.style.borderColor = ''; el.style.boxShadow = ''; }, 2000);
+        }
+      });
+      return;
+    }
+
+    // Loading state
+    btn.textContent  = 'Đang gửi...';
+    btn.disabled     = true;
+    btn.style.opacity = '0.7';
+
+    // Gom data
+    const tools = [...form.querySelectorAll('[name="ai_tools"]:checked')].map(el => el.value);
+    const payload = {
+      email,
+      job,
+      claude_level: form.claude_level.value + '%',
+      ai_tools:     tools.join(', ') || 'Không chọn',
+      difficulty:   diff
+    };
+
+    // Ghi nhớ đã submit (để lần sau vô thẳng không cần điền lại)
+    localStorage.setItem('claude_guide_access', 'true');
+
+    // Gửi lên Google Sheets qua Apps Script
+    fetch(SCRIPT_URL, {
+      method:  'POST',
+      mode:    'no-cors',          // bắt buộc với Apps Script
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload)
+    })
+    .catch(() => {})               // bỏ qua lỗi CORS (data vẫn gửi được)
+    .finally(() => {
+      // Hiện success dù gửi thành công hay lỗi mạng
+      document.getElementById('formBox').style.display = 'none';
+      const sb = document.getElementById('successBox');
+      sb.classList.add('active');
+      sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+</script>
+</body>
+</html>
